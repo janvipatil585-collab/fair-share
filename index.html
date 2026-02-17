@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>fair share</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #846075;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            background-color: #C0BCB5;
+
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        input,
+        button {
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .result {
+            margin-top: 20px;
+            background: #eef;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>SPLIT BILLS NOT FRIENDSHIPS</h1>
+    <h4>Splitting the bill with friends is a simple and fair way to make sure everyone contributes equally to shared
+        expenses. Whether you’re dining out, traveling together, or ordering food, dividing the total amount helps avoid
+        confusion and keeps things transparent. It’s important to communicate clearly about who paid and how much each
+        person owes, so there are no misunderstandings later. Using digital payment apps can make the process quick and
+        convenient, allowing everyone to transfer their share instantly. Overall, splitting bills responsibly helps
+        maintain trust, fairness, and good friendships</h4>
+
+    <div class="container">
+
+        <h3>Add Friends</h3>
+        <input type="text" id="friendName" placeholder="Friend Name">
+        <button onclick="addFriend()">Add Friend</button>
+        <div id="friendList"></div>
+
+        <h3>Add Item</h3>
+        <input type="text" id="itemName" placeholder="Item Name">
+        <input type="number" id="itemPrice" placeholder="Price">
+        <div id="friendCheckboxes"></div>
+        <button onclick="addItem()">Add Item</button>
+
+        <h3>Tip Percentage</h3>
+        <input type="number" id="tipPercent" placeholder="Enter tip %" value="0">
+
+        <br><br>
+        <button onclick="calculate()">Calculate Split</button>
+
+        <div class="result" id="result"></div>
+
+    </div>
+
+    <script>
+
+        let friends = [];
+        let items = [];
+
+        function addFriend() {
+            const name = document.getElementById("friendName").value;
+            if (name && !friends.includes(name)) {
+                friends.push(name);
+                document.getElementById("friendName").value = "";
+                updateFriends();
+            }
+        }
+
+        function updateFriends() {
+            document.getElementById("friendList").innerHTML =
+                "Friends: " + friends.join(", ");
+
+            let checkboxes = "";
+            friends.forEach(friend => {
+                checkboxes += `<label>
+            <input type="checkbox" value="${friend}"> ${friend}
+        </label><br>`;
+            });
+
+            document.getElementById("friendCheckboxes").innerHTML = checkboxes;
+        }
+
+        function addItem() {
+            const itemName = document.getElementById("itemName").value;
+            const price = parseFloat(document.getElementById("itemPrice").value);
+
+            const selected = Array.from(
+                document.querySelectorAll("#friendCheckboxes input:checked")
+            ).map(cb => cb.value);
+
+            if (itemName && price && selected.length > 0) {
+                items.push({ itemName, price, sharedBy: selected });
+                document.getElementById("itemName").value = "";
+                document.getElementById("itemPrice").value = "";
+                alert("Item Added!");
+            }
+        }
+
+        function calculate() {
+            let totals = {};
+            friends.forEach(friend => totals[friend] = 0);
+
+            let totalBill = 0;
+
+            items.forEach(item => {
+                totalBill += item.price;
+                let splitAmount = item.price / item.sharedBy.length;
+                item.sharedBy.forEach(friend => {
+                    totals[friend] += splitAmount;
+                });
+            });
+
+            let tipPercent = parseFloat(document.getElementById("tipPercent").value) || 0;
+            let tipAmount = (totalBill * tipPercent) / 100;
+            totalBill += tipAmount;
+
+            friends.forEach(friend => {
+                totals[friend] += (totals[friend] / (totalBill - tipAmount)) * tipAmount;
+            });
+
+            // AI Suggestion Logic
+            let equalSplit = totalBill / friends.length;
+            let variance = 0;
+
+            friends.forEach(friend => {
+                variance += Math.abs(totals[friend] - equalSplit);
+            });
+
+            let suggestion = variance < (totalBill * 0.1) ?
+                "AI Suggestion: Equal split is fair enough 😊" :
+                "AI Suggestion: Item-wise split is more accurate 🤖";
+
+            let output = "<h3>Final Amounts:</h3>";
+            friends.forEach(friend => {
+                output += `<p>${friend}: ₹${totals[friend].toFixed(2)}</p>`;
+            });
+
+            output += `<h4>Total Bill (with Tip): ₹${totalBill.toFixed(2)}</h4>`;
+            output += `<p><b>${suggestion}</b></p>`;
+
+            document.getElementById("result").innerHTML = output;
+        }
+
+    </script>
+
+</body>
+
+</html>
